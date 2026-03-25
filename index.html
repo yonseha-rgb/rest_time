@@ -3,491 +3,322 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>라이브 커머스 - 쉬는시간 프로토타입 v2</title>
+<title>라이브 커머스 - 첨부 기능 프로토타입 v3.1</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:#f5f5f5;display:flex;justify-content:center;align-items:center;min-height:100vh;}
 
-#phone-frame{width:375px;height:812px;position:relative;overflow:hidden;border-radius:40px;background:#111;box-shadow:0 20px 60px rgba(0,0,0,0.3);border:8px solid #222;}
+#phone{width:375px;height:812px;position:relative;overflow:hidden;border-radius:40px;background:#111;box-shadow:0 20px 60px rgba(0,0,0,0.3);border:8px solid #222;}
 
-/* ===== LIVE SCREEN ===== */
-#live-screen{width:100%;height:100%;position:absolute;top:0;left:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);transition:all 0.4s ease;z-index:1;}
-.live-cam-placeholder{text-align:center;}
-.live-cam-icon{width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.08);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.1);}
-.live-cam-text{color:rgba(255,255,255,0.5);font-size:14px;letter-spacing:1px;}
-.live-cam-sub{color:rgba(255,255,255,0.3);font-size:11px;margin-top:6px;}
+/* Live Screen */
+#live-screen{width:100%;height:100%;position:absolute;top:0;left:0;z-index:1;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);display:flex;align-items:center;justify-content:center;}
+.live-ph{text-align:center;}
+.live-ph-icon{width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.08);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.1);}
+.live-ph p{color:rgba(255,255,255,0.5);font-size:14px;}
+.live-ph .sub{color:rgba(255,255,255,0.3);font-size:11px;margin-top:6px;}
 
-/* ===== SHORTS FULL SCREEN ===== */
-#shorts-screen{width:100%;height:100%;position:absolute;top:0;left:0;display:none;background:#000;z-index:5;}
-#shorts-video{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;}
-.shorts-gradient{position:absolute;bottom:0;left:0;right:0;height:260px;background:linear-gradient(transparent,rgba(0,0,0,0.85));z-index:1;pointer-events:none;}
-.shorts-info{position:absolute;bottom:160px;left:16px;right:60px;z-index:2;}
-.shorts-info h3{color:white;font-size:15px;font-weight:600;margin-bottom:6px;text-shadow:0 1px 3px rgba(0,0,0,0.5);}
-.shorts-info p{color:rgba(255,255,255,0.7);font-size:12px;}
-.shorts-center-icon{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;animation:pulse 2s infinite;}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:0.8;}50%{transform:scale(1.05);opacity:1;}}
-#progress-bar{position:absolute;bottom:0;left:0;height:3px;background:linear-gradient(90deg,#a855f7,#ec4899);width:0;z-index:10;transition:width 0.1s linear;border-radius:0 2px 2px 0;}
-.loop-badge{position:absolute;top:100px;right:16px;background:rgba(255,255,255,0.15);color:white;font-size:10px;padding:5px 12px;border-radius:20px;z-index:2;display:none;align-items:center;gap:5px;backdrop-filter:blur(4px);}
+/* Media Overlay - 중앙 고정 */
+#media-overlay{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;width:280px;height:380px;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,0.2);box-shadow:0 12px 40px rgba(0,0,0,0.5);background:#000;}
+#media-overlay.show{display:block;animation:overlayIn 0.3s ease;}
+@keyframes overlayIn{from{opacity:0;transform:translate(-50%,-50%) scale(0.9);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
 
-/* ===== CHAT OVERLAY (on shorts) ===== */
-#chat-overlay{display:none;position:absolute;bottom:100px;left:0;right:0;z-index:6;padding:0 12px;}
-.chat-msg{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;animation:chatIn 0.3s ease;}
-@keyframes chatIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-.chat-avatar{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:white;}
-.chat-bubble{background:rgba(0,0,0,0.45);backdrop-filter:blur(6px);border-radius:12px;padding:6px 10px;max-width:240px;}
-.chat-name{font-size:10px;font-weight:600;margin-bottom:2px;}
-.chat-text{font-size:12px;color:rgba(255,255,255,0.9);line-height:1.4;}
-#chat-input-bar{display:none;position:absolute;bottom:68px;left:0;right:0;z-index:7;padding:0 12px;gap:8px;align-items:center;}
-.chat-input-wrap{flex:1;background:rgba(255,255,255,0.12);border-radius:20px;padding:9px 16px;display:flex;align-items:center;}
-.chat-input-placeholder{color:rgba(255,255,255,0.4);font-size:13px;}
-.chat-like-btn{width:36px;height:36px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+/* 사진 표시 */
+#overlay-photo{width:100%;height:100%;object-fit:contain;display:none;background:#000;}
 
-/* ===== PIP OVERLAY ===== */
-#pip-overlay{display:none;position:absolute;top:56px;right:12px;width:130px;height:174px;border-radius:14px;overflow:hidden;z-index:8;border:2px solid rgba(255,255,255,0.25);background:linear-gradient(135deg,#1a1a2e,#16213e);box-shadow:0 8px 24px rgba(0,0,0,0.4);}
-.pip-content{width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
-.pip-live-badge{position:absolute;top:8px;left:8px;background:#ef4444;color:white;font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;letter-spacing:0.5px;}
-.pip-viewer{position:absolute;bottom:8px;left:8px;color:rgba(255,255,255,0.7);font-size:9px;display:flex;align-items:center;gap:3px;}
-.pip-cam-icon{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;}
+/* 영상 표시 */
+#overlay-video{width:100%;height:100%;object-fit:contain;display:none;background:#000;}
 
-/* ===== TOP BAR ===== */
-#top-bar{position:absolute;top:0;left:0;right:0;padding:50px 16px 12px;z-index:15;display:flex;align-items:center;gap:10px;}
-.live-badge{background:#ef4444;color:white;font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:0.5px;}
-.viewer-count{display:flex;align-items:center;gap:4px;color:rgba(255,255,255,0.7);font-size:12px;}
+/* 타입 뱃지 */
+.overlay-type-badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.5);color:white;font-size:9px;font-weight:600;padding:3px 8px;border-radius:4px;z-index:2;display:flex;align-items:center;gap:4px;backdrop-filter:blur(4px);}
+
+/* Top Bar */
+#top-bar{position:absolute;top:0;left:0;right:0;padding:50px 16px 12px;z-index:10;display:flex;align-items:center;gap:10px;}
+.live-badge{background:#ef4444;color:white;font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:.5px;}
+.viewer{display:flex;align-items:center;gap:4px;color:rgba(255,255,255,0.7);font-size:12px;}
 .timer{color:rgba(255,255,255,0.5);font-size:12px;font-variant-numeric:tabular-nums;}
 .gift-counter{background:rgba(0,0,0,0.4);color:white;font-size:11px;padding:4px 10px;border-radius:4px;display:flex;align-items:center;gap:4px;}
 .top-right{margin-left:auto;display:flex;gap:12px;}
-.top-icon-btn{background:none;border:none;color:rgba(255,255,255,0.6);cursor:pointer;padding:4px;}
+.top-btn{background:none;border:none;color:rgba(255,255,255,0.6);cursor:pointer;padding:4px;}
 
-/* ===== WARNING ===== */
-.warning-overlay{position:absolute;bottom:76px;left:12px;right:12px;z-index:3;font-size:11px;color:rgba(255,255,255,0.35);line-height:1.7;}
+/* Warning */
+.warning{position:absolute;bottom:185px;left:12px;right:12px;z-index:3;font-size:11px;color:rgba(255,255,255,0.35);line-height:1.7;}
 .warn-title{color:rgba(255,255,255,0.45);font-weight:600;margin-bottom:2px;}
-.warn-item{display:flex;align-items:center;gap:4px;}
 
-/* ===== MSG BAR ===== */
-#msg-bar{position:absolute;bottom:74px;left:0;right:0;z-index:4;padding:0 12px;display:flex;align-items:center;gap:8px;}
-.msg-product-btn{width:36px;height:36px;border-radius:8px;border:0.5px solid rgba(255,255,255,0.2);background:none;color:rgba(255,255,255,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8px;gap:2px;cursor:pointer;flex-shrink:0;}
+/* Product Card */
+#product-card{position:absolute;bottom:130px;left:12px;right:12px;z-index:8;background:white;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 12px rgba(0,0,0,0.15);}
+.product-icon{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,#7c3aed,#a855f7);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.product-info{flex:1;}
+.product-name{font-size:13px;font-weight:600;color:#1c1c1e;}
+.product-price{font-size:14px;font-weight:700;color:#1c1c1e;margin-top:1px;}
+.product-stock{text-align:right;}
+.product-avail{font-size:11px;color:#ef4444;font-weight:600;}
+.product-remain{font-size:11px;color:#8e8e93;margin-top:1px;}
+
+/* Msg Bar */
+#msg-bar{position:absolute;bottom:74px;left:0;right:0;z-index:8;padding:0 12px;display:flex;align-items:center;gap:8px;}
+.msg-product{width:36px;height:36px;border-radius:8px;border:none;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;flex-shrink:0;}
+.msg-product-badge{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:#ef4444;color:white;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
 .msg-input{flex:1;background:rgba(255,255,255,0.1);border:none;border-radius:20px;padding:9px 16px;color:rgba(255,255,255,0.4);font-size:13px;}
-.msg-like{width:36px;height:36px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.msg-like{width:36px;height:36px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;gap:2px;}
+.msg-like-text{font-size:9px;color:rgba(255,255,255,0.5);}
 
-/* ===== GNB ===== */
+/* GNB */
 #gnb{position:absolute;bottom:0;left:0;right:0;z-index:20;background:rgba(0,0,0,0.9);backdrop-filter:blur(12px);padding:6px 0 30px;border-top:0.5px solid rgba(255,255,255,0.08);}
 .gnb-inner{display:flex;justify-content:space-around;align-items:center;}
-.gnb-btn{background:none;border:none;color:rgba(255,255,255,0.5);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;padding:6px 8px;transition:color 0.2s;position:relative;}
+.gnb-btn{background:none;border:none;color:rgba(255,255,255,0.5);font-size:9px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;padding:6px 4px;transition:color 0.2s;position:relative;}
 .gnb-btn:hover{color:rgba(255,255,255,0.8);}
-.gnb-btn.active{color:#a855f7;}
-.gnb-btn.active-playing{color:#a855f7;}
 .gnb-btn svg{width:22px;height:22px;}
-.gnb-playing-dot{display:none;position:absolute;top:2px;right:6px;width:7px;height:7px;border-radius:50%;background:#a855f7;animation:blink 1s infinite;}
+.gnb-btn.active{color:#a855f7;}
+.gnb-active-dot{display:none;position:absolute;top:1px;right:2px;width:6px;height:6px;border-radius:50%;background:#a855f7;border:1.5px solid rgba(0,0,0,0.9);animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 
-/* ===== BOTTOM SHEET ===== */
-#bottom-sheet-bg{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.55);z-index:25;transition:opacity 0.3s;}
-#bottom-sheet{position:absolute;bottom:-100%;left:0;right:0;z-index:30;background:#fff;border-radius:20px 20px 0 0;transition:bottom 0.4s cubic-bezier(0.32,0.72,0,1);max-height:72%;display:flex;flex-direction:column;}
-.sheet-handle{width:36px;height:4px;background:#d1d1d6;border-radius:2px;margin:10px auto 0;}
-.sheet-header{padding:14px 16px 0;flex-shrink:0;}
-.sheet-title-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}
-.sheet-title-left{display:flex;align-items:baseline;gap:10px;}
-.sheet-title{font-size:17px;font-weight:600;color:#1c1c1e;}
-.sheet-subtitle{font-size:12px;color:#8e8e93;font-weight:400;}
-.sheet-close{background:none;border:none;cursor:pointer;color:#8e8e93;padding:4px;border-radius:50%;transition:background 0.2s;}
-.sheet-close:hover{background:rgba(0,0,0,0.05);}
-.search-wrap{position:relative;margin-bottom:12px;}
-.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#8e8e93;}
-.search-input{width:100%;padding:9px 12px 9px 36px;border:0.5px solid #e5e5ea;border-radius:10px;font-size:13px;background:#f2f2f7;color:#1c1c1e;outline:none;transition:border-color 0.2s;}
-.search-input:focus{border-color:#a855f7;}
-.search-input::placeholder{color:#8e8e93;}
-.sort-row{display:flex;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:0.5px solid #e5e5ea;}
-.sort-chip{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid #e5e5ea;background:#f2f2f7;color:#8e8e93;transition:all 0.2s;}
-.sort-chip.active{background:#a855f7;color:#fff;border-color:transparent;}
-.sort-chip:hover:not(.active){background:#e5e5ea;}
+/* Hidden file inputs */
+#file-photo,#file-video{display:none;}
 
-/* Shorts List */
-#shorts-list{flex:1;overflow-y:auto;padding:0 16px 100px;-webkit-overflow-scrolling:touch;}
-#shorts-list::-webkit-scrollbar{width:3px;}
-#shorts-list::-webkit-scrollbar-thumb{background:#d1d1d6;border-radius:2px;}
-.shorts-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid #f2f2f7;border-radius:4px;}
-.shorts-thumb{width:72px;height:96px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
-.shorts-thumb-play{width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;}
-.shorts-thumb-dur{position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,0.65);color:white;font-size:9px;padding:1px 5px;border-radius:3px;font-variant-numeric:tabular-nums;}
-.shorts-item-info{flex:1;min-width:0;}
-.shorts-item-title{font-size:13px;font-weight:500;color:#1c1c1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;}
-.shorts-item-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.shorts-item-meta span{font-size:11px;color:#8e8e93;}
-.meta-dot{width:2px;height:2px;border-radius:50%;background:#c7c7cc;display:inline-block;}
-.playing-indicator{display:flex;align-items:center;gap:4px;margin-top:5px;}
-.playing-dot{width:5px;height:5px;border-radius:50%;background:#a855f7;}
-@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
-.playing-text{font-size:11px;color:#a855f7;font-weight:600;}
-
-/* CTA Buttons */
-.cta-btn{min-width:54px;height:36px;border-radius:20px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0;font-size:12px;font-weight:600;transition:transform 0.15s,box-shadow 0.15s;padding:0 14px;}
-.cta-btn:active{transform:scale(0.94);}
-.cta-play{background:linear-gradient(135deg,#a855f7,#7c3aed);color:white;box-shadow:0 4px 12px rgba(168,85,247,0.3);}
-.cta-stop{background:linear-gradient(135deg,#ef4444,#dc2626);color:white;box-shadow:0 4px 12px rgba(239,68,68,0.3);}
-.cta-btn svg{width:14px;height:14px;}
-
-.empty-msg{text-align:center;padding:48px 0;color:#8e8e93;font-size:13px;}
-
-/* ===== CONFIRM DIALOG ===== */
-#confirm-overlay{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:50;align-items:center;justify-content:center;padding:32px;}
-#confirm-dialog{background:#fff;border-radius:16px;padding:24px 20px 16px;width:100%;max-width:300px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.3);}
-.confirm-icon{width:56px;height:56px;border-radius:50%;background:#FEF2F2;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;}
-.confirm-title{font-size:16px;font-weight:600;color:#1c1c1e;margin-bottom:6px;}
-.confirm-desc{font-size:13px;color:#8e8e93;line-height:1.5;margin-bottom:20px;}
-.confirm-actions{display:flex;gap:8px;}
-.confirm-btn{flex:1;padding:12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:transform 0.1s;}
-.confirm-btn:active{transform:scale(0.97);}
-.confirm-cancel{background:#f2f2f7;color:#1c1c1e;}
-.confirm-ok{background:#ef4444;color:#fff;}
-
-/* ===== COUNTDOWN ===== */
-#countdown-overlay{display:none;position:absolute;top:0;left:0;right:0;bottom:0;z-index:45;background:rgba(0,0,0,0.7);align-items:center;justify-content:center;}
-.countdown-num{font-size:72px;font-weight:700;color:white;animation:countPop 0.6s ease;}
-@keyframes countPop{0%{transform:scale(1.6);opacity:0;}40%{transform:scale(1);opacity:1;}100%{opacity:1;}}
-.countdown-label{color:rgba(255,255,255,0.6);font-size:14px;margin-top:8px;text-align:center;}
+/* Toast */
+.toast{position:absolute;top:100px;left:50%;transform:translateX(-50%);z-index:50;background:rgba(0,0,0,0.8);color:white;font-size:12px;padding:10px 20px;border-radius:20px;backdrop-filter:blur(8px);white-space:nowrap;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+.toast.show{opacity:1;}
 </style>
 </head>
 <body>
-<div id="phone-frame">
+<div id="phone">
 
   <!-- LIVE SCREEN -->
   <div id="live-screen">
-    <div class="live-cam-placeholder">
-      <div class="live-cam-icon">
+    <div class="live-ph">
+      <div class="live-ph-icon">
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
       </div>
-      <p class="live-cam-text">라이브 방송 중</p>
-      <p class="live-cam-sub">카메라 화면이 여기에 표시됩니다</p>
+      <p>라이브 방송 중</p>
+      <p class="sub">카메라 화면이 여기에 표시됩니다</p>
     </div>
   </div>
 
-  <!-- SHORTS FULL SCREEN -->
-  <div id="shorts-screen">
-    <div id="shorts-video">
-      <div class="shorts-center-icon">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
-      </div>
-      <div class="loop-badge" id="loop-badge">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
-        반복 재생
-      </div>
-      <div class="shorts-gradient"></div>
-      <div class="shorts-info">
-        <h3 id="shorts-now-title">쇼츠 재생 중</h3>
-        <p id="shorts-now-sub"></p>
-      </div>
-      <div id="progress-bar"></div>
-    </div>
-  </div>
-
-  <!-- CHAT OVERLAY (쇼츠 위 채팅) -->
-  <div id="chat-overlay"></div>
-  <div id="chat-input-bar">
-    <div class="chat-input-wrap"><span class="chat-input-placeholder">메시지 입력</span></div>
-    <button class="chat-like-btn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>
-  </div>
-
-  <!-- PIP OVERLAY -->
-  <div id="pip-overlay">
-    <div class="pip-content">
-      <div class="pip-cam-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="rgba(255,255,255,0.5)"/></svg>
-      </div>
-    </div>
-    <div class="pip-live-badge">LIVE</div>
-    <div class="pip-viewer">
-      <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5z"/></svg>
-      127
-    </div>
+  <!-- MEDIA OVERLAY (중앙 고정, 상위 레이어) -->
+  <div id="media-overlay">
+    <div class="overlay-type-badge" id="overlay-badge" style="display:none;"></div>
+    <img id="overlay-photo" />
+    <video id="overlay-video" playsinline loop muted></video>
   </div>
 
   <!-- TOP BAR -->
   <div id="top-bar">
     <div class="live-badge">LIVE</div>
-    <div class="viewer-count">
+    <div class="viewer">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
-      <span>127</span>
+      <span>0</span>
     </div>
-    <div class="timer">23:45</div>
-    <div class="gift-counter"><span>🎁</span> 0 / 10,000</div>
+    <div class="timer">01:57</div>
+    <div class="gift-counter">🎁 100/10,000</div>
     <div class="top-right">
-      <button class="top-icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/></svg></button>
-      <button class="top-icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
-      <button class="top-icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      <button class="top-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/></svg></button>
+      <button class="top-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+      <button class="top-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>
   </div>
 
   <!-- WARNING -->
-  <div class="warning-overlay" id="warning-overlay">
+  <div class="warning">
     <div class="warn-title">(주의) 방송 운영정책 위반 시, 즉시 패널티</div>
-    <div class="warn-item"><span>🚫</span> 가품 판매 (상표권 침해)</div>
-    <div class="warn-item"><span>🚫</span> 외부/직접 결제 유도</div>
-    <div class="warn-item"><span>🚫</span> 비속어, 타인 비방</div>
-    <div class="warn-item"><span>🚫</span> 개인정보유출</div>
-    <div class="warn-item"><span>🚫</span> 운전중 방송</div>
+    <div>🚫 가품 판매 (상표권 침해)</div>
+    <div>🚫 외부/직접 결제 유도</div>
+    <div>🚫 비속어, 타인 비방</div>
+    <div>🚫 개인정보유출</div>
+    <div>🚫 운전중 방송</div>
+  </div>
+
+  <!-- PRODUCT CARD -->
+  <div id="product-card">
+    <div class="product-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+    <div class="product-info">
+      <div class="product-name">그립스튜디오</div>
+      <div class="product-price">1,000원</div>
+    </div>
+    <div class="product-stock">
+      <div class="product-avail">판매가능 49</div>
+      <div class="product-remain">재고 50</div>
+    </div>
   </div>
 
   <!-- MSG BAR -->
   <div id="msg-bar">
-    <button class="msg-product-btn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
-      <span>상품</span>
+    <button class="msg-product">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+      <div class="msg-product-badge">9</div>
     </button>
     <div class="msg-input">메시지 입력</div>
-    <button class="msg-like"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>
+    <button class="msg-like">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      <span class="msg-like-text">좋아요</span>
+    </button>
   </div>
 
   <!-- GNB -->
   <div id="gnb">
     <div class="gnb-inner">
-      <button class="gnb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>게임</button>
-      <button class="gnb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 4-6 5 5"/></svg>첨부</button>
-      <button class="gnb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>듀얼</button>
-      <button class="gnb-btn active" id="break-btn">
-        <span class="gnb-playing-dot" id="gnb-dot"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10.5V7c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2v-3.5l4 4v-11l-4 4z"/></svg>
-        쉬는시간
+      <button class="gnb-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        플래시상품
       </button>
-      <button class="gnb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20V10M6 20V4M18 20v-4"/></svg>효과</button>
-      <button class="gnb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>스티커</button>
+      <button class="gnb-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
+        게임
+      </button>
+      <button class="gnb-btn" id="gnb-photo" onclick="handlePhotoTap()">
+        <span class="gnb-active-dot" id="photo-dot"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        사진첨부
+      </button>
+      <button class="gnb-btn" id="gnb-video" onclick="handleVideoTap()">
+        <span class="gnb-active-dot" id="video-dot"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 10.5V7c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2v-3.5l4 4v-11l-4 4z"/></svg>
+        영상첨부
+      </button>
+      <button class="gnb-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        듀얼
+      </button>
+      <button class="gnb-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        카메라 전환
+      </button>
+      <button class="gnb-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        효과
+      </button>
     </div>
   </div>
 
-  <!-- BOTTOM SHEET -->
-  <div id="bottom-sheet-bg"></div>
-  <div id="bottom-sheet">
-    <div class="sheet-handle"></div>
-    <div class="sheet-header">
-      <div class="sheet-title-row">
-        <div class="sheet-title-left">
-          <span class="sheet-title">쉬는시간</span>
-          <span class="sheet-subtitle">쉬는동안 쇼츠를 보여주세요!</span>
-        </div>
-        <button class="sheet-close" id="close-sheet">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="search-wrap">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input class="search-input" id="search-input" type="text" placeholder="쇼츠 검색..." />
-      </div>
-      <div class="sort-row">
-        <button class="sort-chip active" data-sort="latest">최신순</button>
-        <button class="sort-chip" data-sort="views">조회순</button>
-        <button class="sort-chip" data-sort="oldest">오래된순</button>
-      </div>
-    </div>
-    <div id="shorts-list"></div>
-  </div>
+  <!-- Hidden File Inputs -->
+  <input type="file" id="file-photo" accept="image/*" />
+  <input type="file" id="file-video" accept="video/*" />
 
-  <!-- CONFIRM DIALOG -->
-  <div id="confirm-overlay">
-    <div id="confirm-dialog">
-      <div class="confirm-icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg>
-      </div>
-      <div class="confirm-title">쇼츠 재생을 종료할까요?</div>
-      <div class="confirm-desc">종료하면 카메라가 다시 켜집니다.<br/>3초 카운트다운 후 라이브 화면으로<br/>전환됩니다.</div>
-      <div class="confirm-actions">
-        <button class="confirm-btn confirm-cancel" id="confirm-cancel">취소</button>
-        <button class="confirm-btn confirm-ok" id="confirm-ok">종료하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- COUNTDOWN -->
-  <div id="countdown-overlay">
-    <div>
-      <div class="countdown-num" id="countdown-num">3</div>
-      <div class="countdown-label">잠시 후 라이브로 전환됩니다</div>
-    </div>
-  </div>
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
 
 </div>
 
 <script>
-const shorts=[
-  {id:1,title:"봄 신상 플라워 원피스 코디",views:12400,date:"2026-03-18",color:"#7c3aed",dur:"0:18"},
-  {id:2,title:"데일리 니트 가디건 3컬러 비교",views:8900,date:"2026-03-15",color:"#ec4899",dur:"0:24"},
-  {id:3,title:"출근룩 슬랙스 핏 비교 리뷰",views:23100,date:"2026-03-10",color:"#06b6d4",dur:"0:31"},
-  {id:4,title:"주말 캐주얼 데님 셋업",views:5600,date:"2026-03-08",color:"#f59e0b",dur:"0:15"},
-  {id:5,title:"하객룩 블라우스 추천 TOP3",views:31200,date:"2026-02-28",color:"#10b981",dur:"0:27"},
-  {id:6,title:"트렌치코트 사이즈별 착용샷",views:18700,date:"2026-02-20",color:"#ef4444",dur:"0:22"},
-  {id:7,title:"봄 컬러 팔레트 스타일링",views:9400,date:"2026-03-19",color:"#8b5cf6",dur:"0:19"},
-  {id:8,title:"면접룩 자켓 추천 모음",views:15300,date:"2026-03-01",color:"#3b82f6",dur:"0:33"},
-  {id:9,title:"데이트룩 미니 스커트 3종",views:20500,date:"2026-03-12",color:"#f97316",dur:"0:21"},
-  {id:10,title:"여름 준비 린넨 셔츠 리뷰",views:7200,date:"2026-03-05",color:"#14b8a6",dur:"0:28"}
-];
+let currentMode = null; // null | 'photo' | 'video'
 
-const chatMessages=[
-  {name:"민지",color:"#ec4899",text:"언니 이거 진짜 예쁘다 ㅠㅠ"},
-  {name:"수빈",color:"#3b82f6",text:"다음 상품 뭐예요??"},
-  {name:"하연",color:"#10b981",text:"사이즈 M 재고 있나요?"},
-  {name:"지우",color:"#f59e0b",text:"색감 실물이 더 이쁜가요?"},
-  {name:"서현",color:"#8b5cf6",text:"와 이거 찜했어요!"},
-  {name:"은채",color:"#ef4444",text:"배송 얼마나 걸려요~?"},
-  {name:"유나",color:"#06b6d4",text:"셀러님 목소리 좋다 ㅎㅎ"},
-  {name:"채원",color:"#7c3aed",text:"쇼츠 영상 넘 좋아요!"}
-];
+const mediaOverlay = document.getElementById('media-overlay');
+const overlayPhoto = document.getElementById('overlay-photo');
+const overlayVideo = document.getElementById('overlay-video');
+const overlayBadge = document.getElementById('overlay-badge');
+const gnbPhoto = document.getElementById('gnb-photo');
+const gnbVideo = document.getElementById('gnb-video');
+const photoDot = document.getElementById('photo-dot');
+const videoDot = document.getElementById('video-dot');
+const filePhoto = document.getElementById('file-photo');
+const fileVideo = document.getElementById('file-video');
+const toastEl = document.getElementById('toast');
 
-let currentSort="latest",currentSearch="",playingId=null,progressInterval=null,progressValue=0,chatInterval=null;
-
-const $=id=>document.getElementById(id);
-const breakBtn=$("break-btn"),gnbDot=$("gnb-dot"),bottomSheet=$("bottom-sheet"),bottomSheetBg=$("bottom-sheet-bg"),closeSheetBtn=$("close-sheet"),searchInput=$("search-input"),shortsList=$("shorts-list"),shortsScreen=$("shorts-screen"),pipOverlay=$("pip-overlay"),liveScreen=$("live-screen"),progressBar=$("progress-bar"),shortsNowTitle=$("shorts-now-title"),shortsNowSub=$("shorts-now-sub"),loopBadge=$("loop-badge"),msgBar=$("msg-bar"),warningOverlay=$("warning-overlay"),chatOverlay=$("chat-overlay"),chatInputBar=$("chat-input-bar"),confirmOverlay=$("confirm-overlay"),confirmCancel=$("confirm-cancel"),confirmOk=$("confirm-ok"),countdownOverlay=$("countdown-overlay"),countdownNum=$("countdown-num");
-
-function fmtViews(n){return n>=10000?(n/10000).toFixed(1)+"만":n>=1000?(n/1000).toFixed(1)+"천":n.toString();}
-function fmtDate(d){const p=d.split("-");return p[1]+"."+p[2];}
-
-function getSorted(list){
-  const a=[...list];
-  if(currentSort==="latest")a.sort((x,y)=>new Date(y.date)-new Date(x.date));
-  else if(currentSort==="views")a.sort((x,y)=>y.views-x.views);
-  else a.sort((x,y)=>new Date(x.date)-new Date(y.date));
-  return a;
-}
-function getFiltered(){
-  let list=shorts;
-  if(currentSearch){const q=currentSearch.toLowerCase();list=list.filter(s=>s.title.toLowerCase().includes(q));}
-  return getSorted(list);
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2000);
 }
 
-function renderList(){
-  const items=getFiltered();
-  if(!items.length){shortsList.innerHTML='<div class="empty-msg">검색 결과가 없습니다</div>';return;}
-  shortsList.innerHTML=items.map(s=>{
-    const playing=playingId===s.id;
-    return `<div class="shorts-item">
-      <div class="shorts-thumb" style="background:${s.color}">
-        <div class="shorts-thumb-play"><svg width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div>
-        <div class="shorts-thumb-dur">${s.dur}</div>
-      </div>
-      <div class="shorts-item-info">
-        <div class="shorts-item-title">${s.title}</div>
-        <div class="shorts-item-meta">
-          <span>조회수 ${fmtViews(s.views)}</span><span class="meta-dot"></span><span>${fmtDate(s.date)}</span>
-        </div>
-        ${playing?'<div class="playing-indicator"><div class="playing-dot" style="animation:blink 1s infinite"></div><span class="playing-text">재생 중</span></div>':''}
-      </div>
-      ${playing
-        ?`<button class="cta-btn cta-stop" onclick="requestStop()"><svg viewBox="0 0 24 24" fill="white"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>종료</button>`
-        :`<button class="cta-btn cta-play" onclick="startPlay(${s.id})"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>재생</button>`}
-    </div>`;
-  }).join("");
+function clearOverlay() {
+  mediaOverlay.classList.remove('show');
+  mediaOverlay.style.display = 'none';
+  overlayPhoto.style.display = 'none';
+  overlayPhoto.src = '';
+  overlayVideo.style.display = 'none';
+  overlayVideo.pause();
+  overlayVideo.removeAttribute('src');
+  overlayVideo.load();
+  overlayBadge.style.display = 'none';
+  gnbPhoto.classList.remove('active');
+  gnbVideo.classList.remove('active');
+  photoDot.style.display = 'none';
+  videoDot.style.display = 'none';
+  currentMode = null;
+  // reset file inputs
+  filePhoto.value = '';
+  fileVideo.value = '';
 }
 
-function openSheet(){
-  bottomSheetBg.style.display="block";
-  requestAnimationFrame(()=>{bottomSheet.style.bottom="0";});
-}
-function closeSheet(){
-  bottomSheet.style.bottom="-100%";
-  setTimeout(()=>{bottomSheetBg.style.display="none";},400);
-}
-
-function startPlay(id){
-  const s=shorts.find(x=>x.id===id);
-  playingId=id;
-  shortsNowTitle.textContent=s.title;
-  shortsNowSub.textContent="조회수 "+fmtViews(s.views)+"  ·  "+s.dur;
-  shortsScreen.style.display="flex";
-  document.querySelector("#shorts-video").style.background=`linear-gradient(180deg,${s.color}22,${s.color}66)`;
-  pipOverlay.style.display="block";
-  liveScreen.style.zIndex="8";
-  loopBadge.style.display="flex";
-  warningOverlay.style.display="none";
-  msgBar.style.display="none";
-  chatOverlay.style.display="block";
-  chatInputBar.style.display="flex";
-  gnbDot.style.display="block";
-  breakBtn.classList.add("active-playing");
-
-  progressValue=0;progressBar.style.width="0%";
-  if(progressInterval)clearInterval(progressInterval);
-  progressInterval=setInterval(()=>{progressValue+=0.4;if(progressValue>=100)progressValue=0;progressBar.style.width=progressValue+"%";},100);
-
-  startChatSim();
-  closeSheet();
-  renderList();
+function applyPhoto(file) {
+  clearOverlay();
+  const url = URL.createObjectURL(file);
+  overlayPhoto.src = url;
+  overlayPhoto.style.display = 'block';
+  overlayBadge.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="white"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>사진 첨부';
+  overlayBadge.style.display = 'flex';
+  mediaOverlay.style.display = 'block';
+  mediaOverlay.classList.add('show');
+  gnbPhoto.classList.add('active');
+  photoDot.style.display = 'block';
+  currentMode = 'photo';
+  showToast('사진이 첨부되었습니다');
 }
 
-function requestStop(){
-  closeSheet();
-  confirmOverlay.style.display="flex";
+function applyVideo(file) {
+  clearOverlay();
+  const url = URL.createObjectURL(file);
+  overlayVideo.src = url;
+  overlayVideo.style.display = 'block';
+  overlayBadge.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M17 10.5V7c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2v-3.5l4 4v-11l-4 4z"/></svg>영상 첨부';
+  overlayBadge.style.display = 'flex';
+  mediaOverlay.style.display = 'block';
+  mediaOverlay.classList.add('show');
+  overlayVideo.play();
+  gnbVideo.classList.add('active');
+  videoDot.style.display = 'block';
+  currentMode = 'video';
+  showToast('영상이 첨부되었습니다');
 }
 
-function doStop(){
-  confirmOverlay.style.display="none";
-  countdownOverlay.style.display="flex";
-  let count=3;
-  countdownNum.textContent=count;
-  const ci=setInterval(()=>{
-    count--;
-    if(count<=0){
-      clearInterval(ci);
-      countdownOverlay.style.display="none";
-      finishStop();
-    }else{
-      countdownNum.textContent=count;
-      countdownNum.style.animation="none";
-      void countdownNum.offsetWidth;
-      countdownNum.style.animation="countPop 0.6s ease";
-    }
-  },1000);
+// GNB 사진첨부 탭
+function handlePhotoTap() {
+  if (currentMode === 'photo') {
+    // 토글 해제
+    clearOverlay();
+    showToast('사진 첨부가 해제되었습니다');
+    return;
+  }
+  // 영상 첨부 중이면 먼저 해제
+  if (currentMode === 'video') {
+    clearOverlay();
+  }
+  // 디바이스 갤러리 호출
+  filePhoto.click();
 }
 
-function finishStop(){
-  playingId=null;
-  shortsScreen.style.display="none";
-  pipOverlay.style.display="none";
-  liveScreen.style.zIndex="1";
-  loopBadge.style.display="none";
-  warningOverlay.style.display="";
-  msgBar.style.display="";
-  chatOverlay.style.display="none";
-  chatInputBar.style.display="none";
-  chatOverlay.innerHTML="";
-  gnbDot.style.display="none";
-  breakBtn.classList.remove("active-playing");
-  progressValue=0;progressBar.style.width="0%";
-  if(progressInterval){clearInterval(progressInterval);progressInterval=null;}
-  if(chatInterval){clearInterval(chatInterval);chatInterval=null;}
-  renderList();
+// GNB 영상첨부 탭
+function handleVideoTap() {
+  if (currentMode === 'video') {
+    // 토글 해제
+    clearOverlay();
+    showToast('영상 첨부가 해제되었습니다');
+    return;
+  }
+  // 사진 첨부 중이면 먼저 해제
+  if (currentMode === 'photo') {
+    clearOverlay();
+  }
+  // 디바이스 갤러리 호출
+  fileVideo.click();
 }
 
-function startChatSim(){
-  if(chatInterval)clearInterval(chatInterval);
-  chatOverlay.innerHTML="";
-  let idx=0;
-  const addMsg=()=>{
-    const m=chatMessages[idx%chatMessages.length];
-    const initials=m.name[0];
-    const el=document.createElement("div");
-    el.className="chat-msg";
-    el.innerHTML=`<div class="chat-avatar" style="background:${m.color}">${initials}</div><div class="chat-bubble"><div class="chat-name" style="color:${m.color}">${m.name}</div><div class="chat-text">${m.text}</div></div>`;
-    chatOverlay.appendChild(el);
-    if(chatOverlay.children.length>4)chatOverlay.removeChild(chatOverlay.firstChild);
-    idx++;
-  };
-  addMsg();
-  chatInterval=setInterval(addMsg,2500);
-}
-
-breakBtn.addEventListener("click",()=>{openSheet();});
-bottomSheetBg.addEventListener("click",closeSheet);
-closeSheetBtn.addEventListener("click",closeSheet);
-confirmCancel.addEventListener("click",()=>{confirmOverlay.style.display="none";});
-confirmOk.addEventListener("click",doStop);
-searchInput.addEventListener("input",e=>{currentSearch=e.target.value;renderList();});
-
-document.querySelectorAll(".sort-chip").forEach(chip=>{
-  chip.addEventListener("click",()=>{
-    currentSort=chip.dataset.sort;
-    document.querySelectorAll(".sort-chip").forEach(c=>c.classList.remove("active"));
-    chip.classList.add("active");
-    renderList();
-  });
+// 파일 선택 핸들러
+filePhoto.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('파일 크기가 너무 큽니다 (최대 10MB)');
+    filePhoto.value = '';
+    return;
+  }
+  applyPhoto(file);
 });
 
-renderList();
+fileVideo.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  applyVideo(file);
+});
 </script>
 </body>
 </html>
